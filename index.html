@@ -4,458 +4,467 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Software Engineering Quiz — CSM314</title>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>
   *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
   :root {
-    --bg-primary: #ffffff; --bg-secondary: #f5f5f0; --bg-tertiary: #eeede8;
-    --text-primary: #1a1a18; --text-secondary: #6b6b67;
-    --border: rgba(0,0,0,0.12); --border-md: rgba(0,0,0,0.22);
-    --radius-md: 8px; --radius-lg: 12px;
-    --purple: #7F77DD; --purple-dark: #534AB7; --purple-light: #EEEDFE; --purple-text: #3C3489;
-    --green-bg: #EAF3DE; --green-border: #639922; --green-text: #27500A;
-    --red-bg: #FCEBEB; --red-border: #E24B4A; --red-text: #501313;
-    --teal-bg: #E1F5EE; --teal-text: #085041; --amber-bg: #FAEEDA; --amber-text: #633806;
+    --bg: #0d0f14; --surface: #161a22; --surface2: #1e2330;
+    --border: rgba(255,255,255,0.08); --border-hover: rgba(255,255,255,0.18);
+    --text: #e8eaf0; --muted: #8892a4;
+    --accent: #7c6af7; --accent-light: rgba(124,106,247,0.15); --accent-glow: rgba(124,106,247,0.35);
+    --green: #4ade80; --green-bg: rgba(74,222,128,0.12);
+    --red: #f87171; --red-bg: rgba(248,113,113,0.12);
+    --yellow: #fbbf24; --radius: 12px; --radius-sm: 8px;
   }
-  @media (prefers-color-scheme: dark) {
-    :root {
-      --bg-primary: #1e1e1c; --bg-secondary: #2a2a27; --bg-tertiary: #333330;
-      --text-primary: #f0efe8; --text-secondary: #9b9b94;
-      --border: rgba(255,255,255,0.1); --border-md: rgba(255,255,255,0.2);
-      --purple-light: #26215C; --purple-text: #AFA9EC;
-      --green-bg: #173404; --green-text: #C0DD97;
-      --red-bg: #501313; --red-text: #F7C1C1;
-      --teal-bg: #04342C; --teal-text: #9FE1CB;
-      --amber-bg: #412402; --amber-text: #FAC775;
-    }
-  }
-  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif; background: var(--bg-tertiary); color: var(--text-primary); min-height: 100vh; padding: 1rem; }
-  #app { max-width: 720px; margin: 0 auto; }
-  .header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 1.25rem; flex-wrap: wrap; gap: 8px; }
-  .title { font-size: 18px; font-weight: 500; }
-  .stats { display: flex; gap: 10px; flex-wrap: wrap; }
-  .stat { font-size: 13px; color: var(--text-secondary); background: var(--bg-secondary); padding: 4px 10px; border-radius: var(--radius-md); border: 0.5px solid var(--border); }
-  .stat span { font-weight: 500; color: var(--text-primary); }
-  .progress-bar { width: 100%; height: 4px; background: var(--bg-secondary); border-radius: 2px; margin-bottom: 1.25rem; overflow: hidden; }
-  .progress-fill { height: 100%; background: var(--purple); border-radius: 2px; transition: width 0.3s; }
-  .q-card { background: var(--bg-primary); border: 0.5px solid var(--border); border-radius: var(--radius-lg); padding: 1.25rem; margin-bottom: 1rem; }
-  .q-meta { display: flex; gap: 8px; margin-bottom: 12px; flex-wrap: wrap; }
-  .badge { font-size: 11px; padding: 3px 8px; border-radius: var(--radius-md); font-weight: 500; }
-  .badge-num { background: var(--purple-light); color: var(--purple-text); }
-  .badge-type { background: var(--teal-bg); color: var(--teal-text); }
-  .badge-mode { background: var(--amber-bg); color: var(--amber-text); }
-  .q-text { font-size: 15px; line-height: 1.65; margin-bottom: 1rem; }
-  .options { display: flex; flex-direction: column; gap: 8px; }
-  .opt { padding: 10px 14px; border: 0.5px solid var(--border); border-radius: var(--radius-md); cursor: pointer; font-size: 14px; color: var(--text-primary); background: var(--bg-primary); text-align: left; transition: background 0.15s, border-color 0.15s; line-height: 1.5; font-family: inherit; }
-  .opt:hover:not(:disabled) { background: var(--bg-secondary); border-color: var(--border-md); }
-  .opt.correct { background: var(--green-bg); border-color: var(--green-border); color: var(--green-text); }
-  .opt.wrong { background: var(--red-bg); border-color: var(--red-border); color: var(--red-text); }
-  .opt.reveal-correct { background: var(--green-bg); border-color: var(--green-border); color: var(--green-text); }
-  .opt:disabled { cursor: default; }
-  .feedback { margin-top: 12px; padding: 10px 14px; border-radius: var(--radius-md); font-size: 14px; display: none; line-height: 1.5; }
+  body { font-family: 'Sora', sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; overflow-x: hidden; }
+  .noise { position: fixed; inset: 0; pointer-events: none; z-index: 0; background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.03'/%3E%3C/svg%3E"); opacity: 0.4; }
+  .orb { position: fixed; border-radius: 50%; filter: blur(120px); pointer-events: none; z-index: 0; }
+  .orb1 { width: 500px; height: 500px; background: rgba(124,106,247,0.08); top: -100px; right: -100px; }
+  .orb2 { width: 400px; height: 400px; background: rgba(74,222,128,0.05); bottom: 0; left: -100px; }
+  .container { position: relative; z-index: 1; max-width: 860px; margin: 0 auto; padding: 0 24px 80px; }
+  header { text-align: center; padding: 60px 0 48px; }
+  .badge { display: inline-flex; align-items: center; gap: 8px; background: var(--accent-light); border: 1px solid rgba(124,106,247,0.3); color: #a99ef9; font-size: 12px; font-weight: 500; letter-spacing: 0.06em; padding: 6px 14px; border-radius: 100px; margin-bottom: 20px; text-transform: uppercase; }
+  .badge-dot { width: 6px; height: 6px; background: var(--accent); border-radius: 50%; animation: pulse 2s infinite; }
+  @keyframes pulse { 0%,100%{opacity:1;transform:scale(1)}50%{opacity:0.5;transform:scale(0.8)} }
+  h1 { font-size: clamp(28px,5vw,42px); font-weight: 700; line-height: 1.15; letter-spacing: -0.02em; margin-bottom: 12px; }
+  h1 span { color: var(--accent); }
+  .subtitle { color: var(--muted); font-size: 15px; }
+  .score-banner { display: flex; gap: 16px; margin-bottom: 32px; flex-wrap: wrap; }
+  .score-card { flex:1; min-width:120px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px 20px; }
+  .score-label { font-size: 11px; font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); margin-bottom: 6px; }
+  .score-value { font-size: 26px; font-weight: 700; font-family: 'JetBrains Mono', monospace; }
+  .score-value.accent { color: var(--accent); }
+  .score-value.green { color: var(--green); }
+  .score-value.yellow { color: var(--yellow); }
+  .progress-wrap { margin-bottom: 32px; }
+  .progress-row { display: flex; justify-content: space-between; font-size: 12px; color: var(--muted); margin-bottom: 8px; }
+  .progress-bar { height: 4px; background: var(--surface2); border-radius: 100px; overflow: hidden; }
+  .progress-fill { height: 100%; background: var(--accent); border-radius: 100px; transition: width 0.4s ease; }
+  .tabs { display: flex; gap: 8px; margin-bottom: 32px; flex-wrap: wrap; }
+  .tab { padding: 8px 18px; border-radius: 100px; font-size: 13px; font-weight: 500; border: 1px solid var(--border); background: transparent; color: var(--muted); cursor: pointer; transition: all 0.2s; }
+  .tab:hover { border-color: var(--border-hover); color: var(--text); }
+  .tab.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .q-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 28px; margin-bottom: 16px; }
+  .q-card.hidden { display: none; }
+  .q-meta { display: flex; align-items: center; gap: 10px; margin-bottom: 16px; flex-wrap: wrap; }
+  .q-num { font-family: 'JetBrains Mono', monospace; font-size: 11px; font-weight: 500; color: var(--accent); background: var(--accent-light); padding: 3px 8px; border-radius: 4px; letter-spacing: 0.04em; }
+  .q-type { font-size: 11px; font-weight: 500; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); background: var(--surface2); padding: 3px 8px; border-radius: 4px; }
+  .q-text { font-size: 15px; line-height: 1.65; color: var(--text); margin-bottom: 20px; font-weight: 500; }
+  .options { display: grid; gap: 10px; }
+  .option { display: flex; align-items: flex-start; gap: 12px; background: var(--surface2); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 13px 16px; cursor: pointer; transition: all 0.15s; font-size: 14px; color: var(--text); line-height: 1.5; text-align: left; width: 100%; }
+  .option:hover:not(.disabled) { border-color: var(--accent); background: var(--accent-light); }
+  .option.correct { border-color: var(--green); background: var(--green-bg); color: var(--green); }
+  .option.wrong { border-color: var(--red); background: var(--red-bg); color: var(--red); }
+  .option.reveal { border-color: rgba(74,222,128,0.4); background: rgba(74,222,128,0.06); }
+  .option.disabled { cursor: default; }
+  .opt-letter { flex-shrink:0; width:24px; height:24px; border-radius:6px; background:var(--border); display:flex; align-items:center; justify-content:center; font-size:11px; font-weight:600; font-family:'JetBrains Mono',monospace; transition:all 0.15s; margin-top:1px; }
+  .option.correct .opt-letter { background: var(--green); color: #0d1a10; }
+  .option.wrong .opt-letter { background: var(--red); color: #1a0d0d; }
+  .option.reveal .opt-letter { background: rgba(74,222,128,0.3); color: var(--green); }
+  .feedback { margin-top: 14px; padding: 10px 14px; border-radius: var(--radius-sm); font-size: 13px; display: none; }
   .feedback.show { display: block; }
-  .feedback.correct { background: var(--green-bg); color: var(--green-text); border: 0.5px solid var(--green-border); }
-  .feedback.wrong { background: var(--red-bg); color: var(--red-text); border: 0.5px solid var(--red-border); }
-  .nav { display: flex; gap: 8px; margin-top: 0.75rem; flex-wrap: wrap; align-items: center; justify-content: space-between; }
-  .nav-btns { display: flex; gap: 8px; }
-  .btn { padding: 8px 16px; border-radius: var(--radius-md); border: 0.5px solid var(--border-md); background: transparent; cursor: pointer; font-size: 14px; color: var(--text-primary); transition: background 0.15s; font-family: inherit; }
-  .btn:hover { background: var(--bg-secondary); }
-  .btn-primary { background: var(--purple); border-color: var(--purple); color: #fff; }
-  .btn-primary:hover { background: var(--purple-dark); border-color: var(--purple-dark); }
-  .filter-bar { display: flex; gap: 8px; margin-bottom: 1rem; flex-wrap: wrap; }
-  .filter-btn { padding: 5px 12px; border-radius: var(--radius-md); border: 0.5px solid var(--border-md); background: transparent; cursor: pointer; font-size: 13px; color: var(--text-secondary); transition: all 0.15s; font-family: inherit; }
-  .filter-btn.active { background: var(--purple-light); border-color: var(--purple); color: var(--purple-text); }
-  .match-grid { display: flex; flex-direction: column; gap: 8px; }
-  .match-row { display: flex; align-items: flex-start; gap: 10px; flex-wrap: wrap; }
-  .match-label { font-size: 13px; font-weight: 500; flex: 1; min-width: 150px; padding-top: 8px; line-height: 1.5; }
-  .match-sel { padding: 7px 10px; border: 0.5px solid var(--border-md); border-radius: var(--radius-md); font-size: 13px; background: var(--bg-primary); color: var(--text-primary); cursor: pointer; flex: 1.5; min-width: 180px; font-family: inherit; }
-  .match-sel.correct { border-color: var(--green-border); background: var(--green-bg); color: var(--green-text); }
-  .match-sel.wrong { border-color: var(--red-border); background: var(--red-bg); color: var(--red-text); }
-  .results { text-align: center; padding: 2.5rem 1rem; }
-  .score-big { font-size: 52px; font-weight: 500; color: var(--purple); margin-bottom: 6px; }
-  .score-label { font-size: 16px; color: var(--text-secondary); margin-bottom: 1.5rem; }
-  .breakdown { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 10px; margin-bottom: 1.5rem; }
-  .breakdown-card { background: var(--bg-secondary); border-radius: var(--radius-md); padding: 1rem; border: 0.5px solid var(--border); }
-  .breakdown-num { font-size: 24px; font-weight: 500; }
-  .breakdown-lbl { font-size: 12px; color: var(--text-secondary); margin-top: 2px; }
-  .menu-card { background: var(--bg-primary); border: 0.5px solid var(--border); border-radius: var(--radius-lg); padding: 2.5rem 1.5rem; text-align: center; margin-top: 1.5rem; }
-  .menu-icon { font-size: 48px; margin-bottom: 1rem; }
-  .menu-title { font-size: 22px; font-weight: 500; margin-bottom: 8px; }
-  .menu-sub { font-size: 14px; color: var(--text-secondary); margin-bottom: 1.5rem; }
-  .menu-btns { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
-  .menu-btn { padding: 12px 24px; border-radius: var(--radius-lg); font-size: 15px; font-weight: 500; cursor: pointer; border: 0.5px solid var(--border-md); background: transparent; color: var(--text-primary); transition: all 0.15s; font-family: inherit; }
-  .menu-btn:hover { background: var(--bg-secondary); }
-  .menu-btn-primary { background: var(--purple); border-color: var(--purple); color: #fff; }
-  .menu-btn-primary:hover { background: var(--purple-dark); border-color: var(--purple-dark); }
-  .menu-chips { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; margin-bottom: 1.5rem; }
-  .chip { font-size: 12px; padding: 4px 10px; border-radius: 20px; background: var(--bg-secondary); border: 0.5px solid var(--border); color: var(--text-secondary); }
-  .source-tag { font-size: 10px; padding: 2px 6px; border-radius: 4px; background: var(--bg-secondary); color: var(--text-secondary); border: 0.5px solid var(--border); }
+  .feedback.correct { background: var(--green-bg); color: var(--green); border-left: 3px solid var(--green); }
+  .feedback.wrong { background: var(--red-bg); color: var(--red); border-left: 3px solid var(--red); }
+
+  /* INDIVIDUAL MATCH CARD */
+  .match-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; align-items: start; }
+  @media(max-width:600px){ .match-pair { grid-template-columns: 1fr; } }
+  .match-side-title { font-size: 10px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); margin-bottom: 8px; }
+  .match-term-box { background: var(--surface2); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 12px 14px; font-size: 13px; font-weight: 500; line-height: 1.5; }
+  .match-options { display: flex; flex-direction: column; gap: 7px; }
+  .match-opt { display: flex; align-items: flex-start; gap: 10px; background: var(--surface2); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 10px 13px; cursor: pointer; transition: all 0.15s; font-size: 13px; color: var(--text); line-height: 1.5; text-align: left; width: 100%; }
+  .match-opt:hover:not(.disabled) { border-color: var(--accent); background: var(--accent-light); }
+  .match-opt.correct { border-color: var(--green); background: var(--green-bg); color: var(--green); }
+  .match-opt.wrong { border-color: var(--red); background: var(--red-bg); color: var(--red); }
+  .match-opt.reveal { border-color: rgba(74,222,128,0.4); background: rgba(74,222,128,0.06); }
+  .match-opt.disabled { cursor: default; }
+  .match-opt-key { flex-shrink:0; width:22px; height:22px; border-radius:5px; background:var(--border); display:flex; align-items:center; justify-content:center; font-size:10px; font-weight:600; font-family:'JetBrains Mono',monospace; transition:all 0.15s; margin-top:1px; }
+  .match-opt.correct .match-opt-key { background: var(--green); color: #0d1a10; }
+  .match-opt.wrong .match-opt-key { background: var(--red); color: #1a0d0d; }
+  .match-opt.reveal .match-opt-key { background: rgba(74,222,128,0.3); color: var(--green); }
+
+  .section-divider { margin: 48px 0 28px; border-top: 1px solid var(--border); padding-top: 36px; }
+  .section-divider h2 { font-size: 20px; font-weight: 600; margin-bottom: 6px; }
+  .section-divider p { font-size: 13px; color: var(--muted); }
+  .section-label { display: inline-flex; align-items: center; gap: 6px; font-size: 11px; font-weight: 600; letter-spacing: 0.07em; text-transform: uppercase; color: var(--yellow); background: rgba(251,191,36,0.1); border: 1px solid rgba(251,191,36,0.2); padding: 4px 10px; border-radius: 100px; margin-bottom: 14px; }
+
+  .filter-row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-bottom: 24px; }
+  .filter-row label { font-size: 12px; color: var(--muted); }
+  select.filter-sel { background: var(--surface2); border: 1px solid var(--border); color: var(--text); padding: 7px 12px; border-radius: var(--radius-sm); font-size: 13px; font-family: 'Sora', sans-serif; cursor: pointer; outline: none; }
+  select.filter-sel:hover { border-color: var(--border-hover); }
+
+  .btn { padding: 10px 22px; border-radius: var(--radius-sm); font-size: 13px; font-weight: 600; cursor: pointer; transition: all 0.2s; border: 1px solid; font-family: 'Sora', sans-serif; }
+  .btn-primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .btn-primary:hover { background: #6857e6; box-shadow: 0 0 20px var(--accent-glow); }
+  .btn-ghost { background: transparent; border-color: var(--border); color: var(--muted); }
+  .btn-ghost:hover { border-color: var(--border-hover); color: var(--text); }
+
+  #results-screen { display: none; text-align: center; padding: 60px 0; }
+  .result-big { font-size: 72px; font-weight: 700; font-family: 'JetBrains Mono', monospace; color: var(--accent); }
+  .result-sub { font-size: 18px; color: var(--muted); margin: 12px 0 32px; }
+  .result-breakdown { display: flex; justify-content: center; gap: 24px; flex-wrap: wrap; margin-bottom: 40px; }
+  .rb-item { text-align: center; }
+  .rb-num { font-size: 28px; font-weight: 700; font-family: 'JetBrains Mono', monospace; }
+  .rb-lbl { font-size: 12px; color: var(--muted); margin-top: 4px; }
 </style>
 </head>
 <body>
-<div id="app"></div>
+<div class="noise"></div>
+<div class="orb orb1"></div>
+<div class="orb orb2"></div>
+<div class="container">
+  <header>
+    <div class="badge"><span class="badge-dot"></span>CSM314 · Software Engineering I</div>
+    <h1>Final Exam <span>Practice Quiz</span></h1>
+    <p class="subtitle">October 6 University · Academic Year 2025/2026 · Dr. Ayman Hassanin</p>
+  </header>
+
+  <div id="quiz-screen">
+    <div class="score-banner">
+      <div class="score-card"><div class="score-label">Score</div><div class="score-value accent" id="live-score">0%</div></div>
+      <div class="score-card"><div class="score-label">Correct</div><div class="score-value green" id="live-correct">0</div></div>
+      <div class="score-card"><div class="score-label">Wrong</div><div class="score-value" style="color:var(--red)" id="live-wrong">0</div></div>
+      <div class="score-card"><div class="score-label">Remaining</div><div class="score-value yellow" id="live-remaining">0</div></div>
+    </div>
+    <div class="progress-wrap">
+      <div class="progress-row"><span id="prog-text">0 / 0 answered</span><span id="prog-pct">0%</span></div>
+      <div class="progress-bar"><div class="progress-fill" id="prog-fill" style="width:0%"></div></div>
+    </div>
+    <div class="tabs" id="section-tabs"></div>
+    <div class="filter-row">
+      <label>Filter:</label>
+      <select class="filter-sel" id="filter-sel" onchange="applyFilter()">
+        <option value="all">All questions</option>
+        <option value="unanswered">Unanswered only</option>
+        <option value="wrong">Wrong answers</option>
+      </select>
+    </div>
+    <div id="questions-container"></div>
+    <div style="text-align:center;margin-top:40px;">
+      <button class="btn btn-primary" onclick="showResults()">See My Results →</button>
+    </div>
+  </div>
+
+  <div id="results-screen">
+    <div class="result-big" id="res-pct">0%</div>
+    <div class="result-sub" id="res-label">Keep practicing!</div>
+    <div class="result-breakdown">
+      <div class="rb-item"><div class="rb-num green" id="res-correct">0</div><div class="rb-lbl">Correct</div></div>
+      <div class="rb-item"><div class="rb-num" style="color:var(--red)" id="res-wrong">0</div><div class="rb-lbl">Wrong</div></div>
+      <div class="rb-item"><div class="rb-num yellow" id="res-skip">0</div><div class="rb-lbl">Skipped</div></div>
+      <div class="rb-item"><div class="rb-num accent" id="res-total">0</div><div class="rb-lbl">Total Qs</div></div>
+    </div>
+    <button class="btn btn-primary" onclick="restartQuiz()" style="margin-right:12px">Restart Quiz</button>
+    <button class="btn btn-ghost" onclick="reviewWrong()">Review Wrong Answers</button>
+  </div>
+</div>
+
 <script>
-const MCQ = [
-  // ── PAST EXAM QUESTIONS ──
-  {q:"The fundamental notions of software engineering do not account for software?",opts:["Processes","Security","Software reuse","Validation"],ans:0,diff:"Easy",src:"Exam"},
-  {q:"Choose the incorrect statement with respect to Non-Functional Requirement (NFR).",opts:["Product-oriented Approach – Focus on system (or software) quality","Process-oriented Approach – Focus on how NFRs can be used in the design process","Quantitative Approach – Find measurable scales for the functionality attributes","Qualitative Approach – Study various relationships between quality goals"],ans:2,diff:"Medium",src:"Exam"},
-  {q:"__________ is the ease with which a product can be kept in good condition to correct defects or repair/replace faulty components without touching working parts.",opts:["Efficiency","Dependability","Acceptability","Maintainability"],ans:3,diff:"Easy",src:"Exam"},
-  {q:"A system designed to process large datasets in parallel on multiple servers primarily addresses:",opts:["Security","Performance and scalability","Maintainability","Usability"],ans:1,diff:"Easy",src:"Exam"},
-  {q:"During software development, a stakeholder repeatedly changes requirements. What is the best approach?",opts:["Ignore changes to keep the schedule","Require the stakeholder to pay a penalty","Document, analyze impact, and adjust priorities","Postpone all development until requirements are frozen"],ans:2,diff:"Medium",src:"Exam"},
-  {q:"When designing for high availability, what is a key architectural decision?",opts:["Redundant components and failover mechanisms","Single-server deployment","Using only open-source software","Reducing code complexity only"],ans:0,diff:"Medium",src:"Exam"},
-  {q:"What is the main purpose of traceability in requirements engineering?",opts:["To track project budget","To automate code generation","To assess the impact of requirement changes","To measure developer productivity"],ans:2,diff:"Medium",src:"Exam"},
-  {q:"If a new requirement conflicts with existing requirements, the best practice is:",opts:["Analyze, negotiate, and update requirements documentation","Ignore the new requirement","Replace the existing requirements without discussion","Delay implementation until testing"],ans:0,diff:"Medium",src:"Exam"},
-  {q:"Which metric is most relevant for evaluating software maintainability?",opts:["Number of end-users","CPU speed","Degree of coupling between modules","Network bandwidth"],ans:2,diff:"Hard",src:"Exam"},
-  {q:"In an incremental development process, requirements are:",opts:["Fully defined before development starts","Documented only after deployment","Ignored until testing","Evolved and refined in iterations"],ans:3,diff:"Medium",src:"Exam"},
-  {q:"In System Modeling, a diagram showing a system positioned within its environment (like an ATM with a Bank Database) is called a:",opts:["Context Model","Interaction Model","Structural Model","Behavioral Model"],ans:0,diff:"Easy",src:"Exam"},
-  {q:"Which architectural pattern is most suitable when large volumes of information are generated and must be stored long-term, with independent components interacting only through a central data store?",opts:["Repository Pattern","Layered Architecture","Client-Server Pattern","Pipe and Filter Pattern"],ans:0,diff:"Medium",src:"Exam"},
-  // ── QUESTION BANK ──
-  {q:"Which one of the following is NOT a step of requirement engineering?",opts:["Elicitation","Design","Analysis","Documentation"],ans:1,diff:"Easy",src:"Bank"},
-  {q:"A Use-case actor is always a person having a role that different people may play.",opts:["True","False"],ans:1,diff:"Easy",src:"Bank"},
-  {q:"A stakeholder is anyone who will purchase the completed software system under development.",opts:["True","False"],ans:1,diff:"Easy",src:"Bank"},
-  {q:"Conflicting requirements are common in Requirement Engineering, with each client proposing his or her version is the right one.",opts:["True","False"],ans:0,diff:"Easy",src:"Bank"},
-  {q:"Which is one of the most important stakeholder from the following?",opts:["Entry level personnel","Middle level stakeholder","Managers","Users of the software"],ans:3,diff:"Easy",src:"Bank"},
-  {q:"A heat sensor detects an intrusion and alerts the security company. What kind of requirement is the system providing?",opts:["Functional","Non-Functional","Known Requirement","None of the mentioned"],ans:0,diff:"Medium",src:"Bank"},
-  {q:"Which of the following statements explains portability in non-functional requirements?",opts:["It is the degree to which software on one platform can easily be converted to run on another","It cannot be enhanced by using standardized languages and tools","The ability of the system to behave consistently in acceptable manner in its intended environment","None of the mentioned"],ans:0,diff:"Medium",src:"Bank"},
-  {q:"Choose the incorrect statement with respect to Non-Functional Requirement (NFR).",opts:["Product-oriented Approach – Focus on system (or software) quality","Process-oriented Approach – Focus on how NFRs can be used in the design process","Quantitative Approach – Find measurable scales for the functionality attributes","Qualitative Approach – Study various relationships between quality goals"],ans:2,diff:"Medium",src:"Bank"},
-  {q:"Which one of the following is NOT desired in a good Software Requirement Specifications (SRS) document?",opts:["Functional Requirements","Non-Functional Requirements","Goals of Implementation","Algorithms for Software Implementation"],ans:3,diff:"Medium",src:"Bank"},
-  {q:"What are attributes of good software?",opts:["Software functionality","Software development","Software maintainability","Both A and C"],ans:3,diff:"Easy",src:"Bank"},
-  {q:"Which model in system modelling depicts the static nature of the system?",opts:["Behavioral Model","Context Model","Data Model","Structural Model"],ans:3,diff:"Easy",src:"Bank"},
-  {q:"Which perspective in system modelling shows the system or data architecture?",opts:["Structural perspective","Behavioral perspective","External perspective","All of the mentioned"],ans:0,diff:"Easy",src:"Bank"},
-  {q:"Activity diagrams are used to model the processing of data.",opts:["True","False"],ans:0,diff:"Easy",src:"Bank"},
-  {q:"Which of the following diagram is NOT supported by UML considering Data-driven modeling?",opts:["Activity","Data Flow Diagram (DFD)","State Chart","Component"],ans:1,diff:"Medium",src:"Bank"},
-  {q:"__________ & __________ diagrams of UML represent Interaction modeling.",opts:["Use Case, Sequence","Class, Object","Activity, State Chart","All of the mentioned"],ans:0,diff:"Medium",src:"Bank"},
-  {q:"___________ classes are used to create the interface that the user sees and interacts with.",opts:["Controller","Entity","Boundary","Business"],ans:2,diff:"Hard",src:"Bank"},
-  // ── ORIGINAL 30 MCQ ──
-  {q:"What is requirements engineering?",opts:["The process of testing software","The process of establishing services and constraints required by customers","The process of coding the system","The process of deploying software"],ans:1,diff:"Easy",src:"Bank"},
-  {q:"User requirements are written for:",opts:["Developers only","Customers and end-users","Project managers only","Database administrators"],ans:1,diff:"Easy",src:"Bank"},
-  {q:"Which type of requirements describe what the system should NOT do?",opts:["Non-functional requirements","Functional requirements","Domain requirements","User requirements"],ans:1,diff:"Medium",src:"Bank"},
-  {q:"Non-functional requirements that specify the delivered product must behave in a particular way are called:",opts:["External requirements","Organizational requirements","Product requirements","Domain requirements"],ans:2,diff:"Medium",src:"Bank"},
-  {q:"Why might non-functional requirements be more critical than functional requirements?",opts:["They are easier to implement","If not met, the system may be useless","They require less documentation","They can be added after deployment"],ans:1,diff:"Hard",src:"Bank"},
-  {q:"What does UML stand for?",opts:["Universal Modeling Language","Unified Modeling Language","Unique Modeling Language","United Modeling Language"],ans:1,diff:"Easy",src:"Bank"},
-  {q:"Which UML diagram shows interactions between actors and the system?",opts:["Class diagrams","Activity diagrams","Sequence diagrams","State diagrams"],ans:2,diff:"Medium",src:"Bank"},
-  {q:"Requirements validation is concerned with:",opts:["Writing code","Demonstrating that requirements define what the customer really wants","Creating test cases only","Deploying the system"],ans:1,diff:"Easy",src:"Bank"},
-  {q:"The cost of fixing a requirements error after delivery may be:",opts:["10 times the cost of fixing an implementation error","50 times the cost of fixing an implementation error","100 times the cost of fixing an implementation error","Equal to fixing an implementation error"],ans:2,diff:"Hard",src:"Bank"},
-  {q:"Which requirements checking criterion asks 'Can the requirements be checked?'",opts:["Validity","Completeness","Verifiability","Consistency"],ans:2,diff:"Medium",src:"Bank"},
-  {q:"Context models are used to illustrate:",opts:["The operational context of a system","Database schemas","User interfaces","Code structure"],ans:0,diff:"Easy",src:"Bank"},
-  {q:"In a use case diagram, what do actors represent?",opts:["Database tables","People or other systems that interact with the system","Programming languages","Hardware components"],ans:1,diff:"Medium",src:"Bank"},
-  {q:"In object-oriented design, generalization is implemented using:",opts:["Database normalization","Class inheritance mechanisms","Network protocols","File systems"],ans:1,diff:"Hard",src:"Bank"},
-  {q:"Behavioral models show:",opts:["Static system structure","The dynamic behavior of a system as it executes","Database relationships","Network topology"],ans:1,diff:"Easy",src:"Bank"},
-  {q:"Data-driven models are particularly useful for:",opts:["Real-time systems only","Business systems that process data","Embedded systems only","Operating systems only"],ans:1,diff:"Medium",src:"Bank"},
-  {q:"Model-driven engineering (MDE) generates programs from:",opts:["Test cases","User manuals","Models automatically","Spreadsheets"],ans:2,diff:"Hard",src:"Bank"},
-  {q:"Architectural design is concerned with:",opts:["Writing test cases","Identifying sub-systems and their communication framework","Database optimization","User interface colors"],ans:1,diff:"Easy",src:"Bank"},
-  {q:"'Architecture in the small' is concerned with:",opts:["Enterprise system architecture","The architecture of individual programs","Network architecture","Database architecture only"],ans:1,diff:"Medium",src:"Bank"},
-  {q:"Which architectural characteristic suggests using fine-grain, replaceable components?",opts:["Performance","Security","Maintainability","Safety"],ans:2,diff:"Medium",src:"Bank"},
-  {q:"In the 4+1 view model, what does the '+1' represent?",opts:["Physical view","Use cases or scenarios","Development view","Logical view"],ans:1,diff:"Hard",src:"Bank"},
-  {q:"In repository architecture, components interact:",opts:["Directly with each other","Only through the central repository","Through peer-to-peer connections","Using wireless protocols"],ans:1,diff:"Easy",src:"Bank"},
-  {q:"Agile methods consider producing a detailed requirements document:",opts:["Essential for all projects","A waste of time as requirements change quickly","Only necessary for small projects","Required by law"],ans:1,diff:"Medium",src:"Bank"},
-  {q:"State machine models are most appropriate for:",opts:["Database design only","Real-time systems responding to events","Static web pages","Batch processing systems only"],ans:1,diff:"Hard",src:"Bank"},
-  {q:"Functional requirements describe:",opts:["System performance","Services the system should provide","Hardware specifications","Budget constraints"],ans:1,diff:"Easy",src:"Bank"},
-  {q:"Requirements elicitation involves:",opts:["Writing code","Working with stakeholders to discover requirements","Testing software","Deploying applications"],ans:1,diff:"Medium",src:"Bank"},
-  {q:"A disadvantage of repository architecture is:",opts:["Components are too dependent","Repository is a single point of failure","Data cannot be shared","Too many communication channels"],ans:1,diff:"Hard",src:"Bank"},
-  {q:"Sequence diagrams show:",opts:["System states","The sequence of interactions over time","Class hierarchies","Network topology"],ans:1,diff:"Medium",src:"Bank"},
-  {q:"Class diagrams show:",opts:["Sequence of events","Classes and associations between them","Hardware components","User workflows"],ans:1,diff:"Easy",src:"Bank"},
-  {q:"Domain requirements are constraints from:",opts:["Programming languages","The domain of operation","Hardware manufacturers","Testing teams"],ans:1,diff:"Medium",src:"Bank"},
-  {q:"In MDA, a Platform Independent Model (PIM):",opts:["Includes all implementation details","Models system operation without reference to implementation","Is hardware specific","Cannot be transformed to other models"],ans:1,diff:"Hard",src:"Bank"}
+// ── DATA ────────────────────────────────────────────────────────────────────
+
+const MCQ_SECTIONS = [
+  {
+    key: 'mcq1', label: 'MCQ — Part 1',
+    questions: [
+      { q: "The fundamental notions of software engineering do NOT account for software?", opts: ["Processes","Security","Software reuse","Validation"], ans: 1 },
+      { q: "Choose the INCORRECT statement with respect to Non-Functional Requirement.", opts: ["Product-oriented Approach – Focus on system (or software) quality","Process-oriented Approach – Focus on how NFRs can be used in the design process","Quantitative Approach – Find measurable scales for the functionality attributes","Qualitative Approach – Study various relationships between quality goals"], ans: 2 },
+      { q: "……… is the ease with which a product can be kept in good condition to correct defects or their cause and repair or replace faulty or worn-out components without replacing still working parts.", opts: ["Efficiency","Dependability","Acceptability","Maintainability"], ans: 3 },
+      { q: "A system designed to process large datasets in parallel on multiple servers primarily addresses:", opts: ["Security","Performance and scalability","Maintainability","Usability"], ans: 1 },
+      { q: "During software development, a stakeholder repeatedly changes requirements. What is the best approach?", opts: ["Ignore changes to keep the schedule","Require the stakeholder to pay a penalty","Document, analyze impact, and adjust priorities","Postpone all development until requirements are frozen"], ans: 2 },
+      { q: "When designing for high availability, what is a key architectural decision?", opts: ["Redundant components and failover mechanisms","Single-server deployment","Using only open-source software","Reducing code complexity only"], ans: 0 },
+      { q: "What is the main purpose of traceability in requirements engineering?", opts: ["To track project budget","To automate code generation","To assess the impact of requirement changes","To measure developer productivity"], ans: 2 },
+      { q: "If a new requirement conflicts with existing requirements, the best practice is:", opts: ["Analyze, negotiate, and update requirements documentation","Ignore the new requirement","Replace the existing requirements without discussion","Delay implementation until testing"], ans: 0 },
+      { q: "Which metric is most relevant for evaluating software maintainability?", opts: ["Number of end-users","CPU speed","Degree of coupling between modules","Network bandwidth"], ans: 2 },
+      { q: "In an incremental development process, requirements are:", opts: ["Fully defined before development starts","Documented only after deployment","Ignored until testing","Evolved and refined in iterations"], ans: 3 },
+      { q: "In System Modeling, if you draw a diagram showing a system positioned within an environment involving other systems (like an ATM with a Bank Database), you are creating a:", opts: ["Context Model","Interaction Model","Structural Model","Behavioral Model"], ans: 0 },
+      { q: "Which architectural pattern is most suitable for a system where large volumes of information are generated and stored long-term, with independent components interacting only through a central data store?", opts: ["Repository Pattern","Layered Architecture","Client-Server Pattern","Pipe and Filter Pattern"], ans: 0 },
+    ]
+  },
+  {
+    key: 'mcq2', label: 'MCQ — Part 2',
+    questions: [
+      { q: "Choose the correct option in terms of issues related to professional responsibility:", opts: ["Confidentiality","Intellectual property rights","Both Confidentiality & Intellectual property rights","Managing Client Relationships"], ans: 2 },
+      { q: "\"Software engineers should not use their technical skills to misuse other people's computers.\" The term misuse refers to:", opts: ["Unauthorized access to computer material","Unauthorized modification of computer material","Dissemination of viruses or other malware","All of the mentioned"], ans: 3 },
+      { q: "What is meant by PRODUCT with reference to the ACM/IEEE Code of Ethics?", opts: ["The product should be easy to use","Software engineers shall ensure their products meet the highest professional standards possible","Software engineers shall ensure their products satisfy the client","The product should be easily available"], ans: 1 },
+      { q: "Software engineers shall:", opts: ["Act in a manner that is in the best interests of his expertise and favour","Act consistently with the public interest","Ensure that their products only meet the SRS","All of the mentioned"], ans: 1 },
+      { q: "Select the INCORRECT statement: \"Software engineers should…\"", opts: ["Not knowingly accept work outside their competence","Not use technical skills to misuse other people's computers","Be dependent on their colleagues","Maintain integrity and independence in their professional judgment"], ans: 2 },
+      { q: "Which of these is NOT among the eight principles of the Software Engineering Code of Ethics?", opts: ["PUBLIC","PROFESSION","PRODUCT","ENVIRONMENT"], ans: 3 },
+      { q: "What is Software?", opts: ["A set of programs","Documentation and configuration of data","A set of programs, documentation & configuration of data","None of the mentioned"], ans: 2 },
+      { q: "What are attributes of good software?", opts: ["Software maintainability","Software functionality","Software development","Software maintainability & functionality"], ans: 3 },
+      { q: "Which of these software engineering activities is NOT part of software processes?", opts: ["Software dependence","Software development","Software validation","Software specification"], ans: 0 },
+      { q: "Roughly 60% of software costs are:", opts: ["Deployment costs","Testing costs","Development costs","All of the mentioned"], ans: 2 },
+      { q: "Which model is NOT suitable for accommodating any change?", opts: ["Waterfall","Incremental development","Integration & configuration","Prototyping"], ans: 0 },
+      { q: "Incremental development is considered a:", opts: ["Agile model","Plan-driven model","Both A & B","None of the mentioned"], ans: 2 },
+      { q: "The process of converting the system specification into an executable system:", opts: ["Testing","Software specification","Validation","Design & Implementation"], ans: 3 },
+      { q: "Agile Software Development is based on:", opts: ["Incremental Development","Iterative Development","Linear Development","Both Incremental and Iterative Development"], ans: 3 },
+      { q: "How many phases are there in Scrum?", opts: ["Two","Three","Four","Scrum is agile — it has no phases"], ans: 1 },
+      { q: "User requirements are expressed as ________ in Extreme Programming.", opts: ["Implementation tasks","Functionalities","Scenarios","None of the mentioned"], ans: 2 },
+      { q: "What is the duration of a Scrum sprint?", opts: ["2–4 weeks","3–4 days","2–4 months","1 week"], ans: 0 },
+    ]
+  },
+  {
+    key: 'mcq3', label: 'MCQ — Part 3',
+    questions: [
+      { q: "Which one of the following is NOT a step of requirements engineering?", opts: ["Elicitation","Design","Analysis","Documentation"], ans: 1 },
+      { q: "A Use-case actor is always a person having a role that different people may play.", opts: ["True","False"], ans: 1 },
+      { q: "A stakeholder is anyone who will purchase the completed software system under development.", opts: ["True","False"], ans: 1 },
+      { q: "A heat sensor detects an intrusion and alerts the security company. What kind of requirement is this?", opts: ["Functional","Non-Functional","Known Requirement","None of the mentioned"], ans: 0 },
+      { q: "Which statement explains portability in non-functional requirements?", opts: ["The degree to which software on one platform can be converted to run on another","It cannot be enhanced by using standardized languages or tools","The ability to behave consistently in user-acceptable manner in its environment","None of the mentioned"], ans: 0 },
+      { q: "Which model in system modelling depicts the static nature of the system?", opts: ["Behavioral Model","Context Model","Data Model","Structural Model"], ans: 3 },
+      { q: "Which perspective in system modelling shows the system or data architecture?", opts: ["Structural perspective","Behavioral perspective","External perspective","All of the mentioned"], ans: 0 },
+      { q: "Activity diagrams are used to model the processing of data.", opts: ["True","False"], ans: 0 },
+      { q: "Which diagram is NOT supported by UML for Data-driven modeling?", opts: ["Activity","Data Flow Diagram (DFD)","State Chart","Component"], ans: 1 },
+      { q: "________ & ________ diagrams of UML represent Interaction modeling.", opts: ["Use Case, Sequence","Class, Object","Activity, State Chart","All of the mentioned"], ans: 0 },
+      { q: "_______ classes are used to create the interface that the user sees and interacts with.", opts: ["Controller","Entity","Boundary","Business"], ans: 2 },
+      { q: "Which of these is NOT desired in a good SRS document?", opts: ["Functional Requirements","Non-Functional Requirements","Goals of Implementation","Algorithms for Software Implementation"], ans: 3 },
+    ]
+  }
 ];
 
-const MATCH = [
-  // ── PAST EXAM MATCHING ──
-  {title:"Group A — Exam Q1",src:"Exam",items:[
-    ["Behavioral Modeling","Describes system behavior regardless of technology platform"],
-    ["System Requirements","A structured document setting out detailed descriptions of functions, services, and operational constraints"],
-    ["Requirements Completeness","Requirements should include descriptions of all facilities and services required by the system user"],
-    ["Architectural View","Represents the system from a specific perspective (e.g. Process)"],
-    ["Non-Functional Requirements","Illustrates the operational environment and system boundaries"],
-    ["Requirements Imprecision","Problems that arise when requirements are ambiguous and can be interpreted in different ways"]
-  ]},
-  // ── ORIGINAL MATCH SETS ──
-  {title:"Requirements Types",src:"Bank",items:[
-    ["Functional requirements","Statements of services the system should provide"],
-    ["Non-functional requirements","Constraints on services offered by the system"],
-    ["Domain requirements","Constraints from the domain of operation"]
-  ]},
-  {title:"Non-functional Classifications",src:"Bank",items:[
-    ["Product requirements","Requirements for product behavior"],
-    ["Organizational requirements","Requirements from organizational policies"],
-    ["External requirements","Requirements from external factors"]
-  ]},
-  {title:"UML Diagrams",src:"Bank",items:[
-    ["Use case diagram","Shows interactions between system and environment"],
-    ["Sequence diagram","Shows sequence of interactions over time"],
-    ["Activity diagram","Shows activities involved in a process"],
-    ["Class diagram","Shows object classes and associations"]
-  ]},
-  {title:"Requirements Engineering Processes",src:"Bank",items:[
-    ["Requirements elicitation","Finding out about application domain and services"],
-    ["Requirements analysis","Analyzing and organizing requirements"],
-    ["Requirements validation","Demonstrating requirements define what customer wants"],
-    ["Requirements management","Managing changing requirements"]
-  ]},
-  {title:"Requirements Validation Checks",src:"Bank",items:[
-    ["Validity","Does system provide functions supporting customer needs?"],
-    ["Consistency","Are there any requirements conflicts?"],
-    ["Completeness","Are all functions required by customer included?"],
-    ["Realism","Can requirements be implemented given budget and technology?"],
-    ["Verifiability","Can the requirements be checked?"]
-  ]},
-  {title:"System Perspectives",src:"Bank",items:[
-    ["External perspective","Models context or environment of system"],
-    ["Interaction perspective","Models interactions between system and environment"],
-    ["Structural perspective","Models organization of system or data structure"],
-    ["Behavioral perspective","Models dynamic behavior of the system"]
-  ]},
-  {title:"Model Types",src:"Bank",items:[
-    ["Data-driven models","Models showing sequence of data processing actions"],
-    ["Event-driven models","Models showing responses to external events"],
-    ["State machine models","Models showing system states and transitions"]
-  ]},
-  {title:"MDA Model Types",src:"Bank",items:[
-    ["CIM","Computation independent model (domain model)"],
-    ["PIM","Platform independent model without implementation reference"],
-    ["PSM","Platform-specific models with implementation details"]
-  ]},
-  {title:"4+1 View Model",src:"Bank",items:[
-    ["Logical view","Shows key abstractions as objects or classes"],
-    ["Process view","Shows runtime interacting processes"],
-    ["Development view","Shows how software is decomposed for development"],
-    ["Physical view","Shows system hardware and component distribution"]
-  ]},
-  {title:"Architecture Characteristics",src:"Bank",items:[
-    ["Performance","Localize critical operations, minimize communications"],
-    ["Security","Use layered architecture with critical assets in inner layers"],
-    ["Safety","Localize safety-critical features in small number of subsystems"],
-    ["Maintainability","Use fine-grain replaceable components"]
-  ]},
-  {title:"Requirements Validation Techniques",src:"Bank",items:[
-    ["Requirements reviews","Systematic manual analysis of requirements"],
-    ["Prototyping","Using executable model to check requirements"],
-    ["Test-case generation","Developing tests to check testability"]
-  ]},
-  {title:"Change Management Process",src:"Bank",items:[
-    ["Problem analysis","Analyzing if change proposal is valid"],
-    ["Change analysis & costing","Assessing effect of proposed change"],
-    ["Change implementation","Modifying requirements document and system"]
-  ]},
-  {title:"Repository Architecture",src:"Bank",items:[
-    ["Advantage","Components can be independent"],
-    ["Disadvantage","Repository is single point of failure"],
-    ["Use case","When large volumes of information are generated"]
-  ]},
-  {title:"Interview Types",src:"Bank",items:[
-    ["Closed interviews","Based on pre-determined list of questions"],
-    ["Open interviews","Various issues explored with stakeholders"]
-  ]},
-  {title:"Class Diagram Relationships",src:"Bank",items:[
-    ["Inheritance","Is-a relationship (generalization)"],
-    ["Aggregation","Part-of relationship"],
-    ["Association","General connection between classes"]
-  ]}
+// Each match item is an individual card: term vs. shuffled options (correct + 3 distractors)
+const MATCH_ITEMS = [
+  { term: "1. Behavioral Modeling",       correct: "G) Describes system behavior regardless of technology platform." },
+  { term: "2. System Requirements",       correct: "A) A structured document setting out detailed descriptions of the system's functions, services, and operational constraints." },
+  { term: "3. Requirements Completeness", correct: "K) A principle stating that requirements should include descriptions of all facilities and services required by the system user." },
+  { term: "4. Architectural View",        correct: "E) Illustrates the operational environment and system boundaries." },
+  { term: "5. Non-Functional Requirements (J)", correct: "J) Shows the chronological order of interactions between objects." },
+  { term: "5. Non-Functional Requirements (L)", correct: "L) Represents interactions between the system and external entities." },
+  { term: "5. Non-Functional Requirements (M)", correct: "M) A scenario-based description of an interaction with an actor." },
+  { term: "6. Requirements Imprecision",  correct: "H) Problems that arise when requirements are ambiguous and can be interpreted in different ways by developers and users." },
+  { term: "7. Platform-Specific Model (PSM)", correct: "I) Models adapted to a specific platform (e.g., Java or .NET)." },
+  { term: "8. Subsystem Design",          correct: "N) Focuses on the structure of individual programs (Subsystems)." },
+  { term: "9. Requirements Consistency",  correct: "B) A principle stating that requirements should not have contradictory or conflicting descriptions of the system facilities or operations." },
+  { term: "10. Structural Model",         correct: "F) Shows the static organization of a system and its components." },
+  { term: "11. Interaction Model",        correct: "J, L, M) Interaction models include: sequence diagrams (J), use case diagrams (L), and use case descriptions (M)." },
+  { term: "12. Data-Driven Systems",      correct: "Q) Systems controlled primarily by data input and processing." },
 ];
 
-// ── Remove duplicate MCQ by question text ──
-const seen = new Set();
-const UNIQUE_MCQ = MCQ.filter(q => { if (seen.has(q.q)) return false; seen.add(q.q); return true; });
+// All distractor pool (descriptions)
+const ALL_DESCS = MATCH_ITEMS.map(i => i.correct);
 
-let mode='menu', qIdx=0, score=0, answered=0, filter='All', srcFilter='All';
-let matchAnswers={}, matchChecked=false, matchIdx=0;
-let mcqOrder=[...Array(UNIQUE_MCQ.length).keys()];
-let matchOrder=[...Array(MATCH.length).keys()];
+// ── STATE ───────────────────────────────────────────────────────────────────
+let state = { answers: {}, correct: {} };
 
-const shuffle = arr => [...arr].sort(() => Math.random() - 0.5);
-
-function render() {
-  const app = document.getElementById('app');
-  if (mode==='menu') app.innerHTML = renderMenu();
-  else if (mode==='mcq') app.innerHTML = renderMCQ();
-  else if (mode==='match') app.innerHTML = renderMatch();
-  else if (mode==='results') app.innerHTML = renderResults();
+// ── INIT ────────────────────────────────────────────────────────────────────
+function init() {
+  buildTabs();
+  renderAll();
+  updateStats();
 }
 
-function renderMenu() {
-  const examCount = UNIQUE_MCQ.filter(q => q.src==='Exam').length;
-  const bankCount = UNIQUE_MCQ.filter(q => q.src==='Bank').length;
-  return `
-  <div class="menu-card">
-    <div class="menu-icon">📚</div>
-    <h1 class="menu-title">Software Engineering Quiz</h1>
-    <p class="menu-sub">October 6 University — CSM314 Final Exam Prep</p>
-    <div class="menu-chips">
-      <span class="chip">CH4 — Requirements Engineering</span>
-      <span class="chip">CH5 — System Modeling</span>
-      <span class="chip">CH6 — Architectural Design</span>
-    </div>
-    <div class="menu-chips">
-      <span class="chip">📝 Past Exam: ${examCount} MCQ + 1 Matching set</span>
-      <span class="chip">📖 Question Bank: ${bankCount} MCQ + ${MATCH.length - 1} Matching sets</span>
-    </div>
-    <div class="menu-btns">
-      <button class="menu-btn menu-btn-primary" onclick="startMode('mcq')">MCQ Practice — ${UNIQUE_MCQ.length} questions</button>
-      <button class="menu-btn" onclick="startMode('match')">Matching Practice — ${MATCH.length} sets</button>
-    </div>
-  </div>`;
+function buildTabs() {
+  const c = document.getElementById('section-tabs');
+  c.innerHTML = '';
+  const makeTab = (key, label) => {
+    const b = document.createElement('button');
+    b.className = 'tab' + (key==='all'?' active':'');
+    b.id = `tab-${key}`; b.textContent = label;
+    b.onclick = () => switchTab(key);
+    c.appendChild(b);
+  };
+  makeTab('all','All');
+  MCQ_SECTIONS.forEach(s => makeTab(s.key, s.label));
+  makeTab('match','Q1 — Match');
 }
 
-function startMode(m) {
-  mode=m; qIdx=0; score=0; answered=0; matchAnswers={}; matchChecked=false; matchIdx=0;
-  if (m==='mcq') mcqOrder = shuffle([...Array(UNIQUE_MCQ.length).keys()]);
-  if (m==='match') matchOrder = shuffle([...Array(MATCH.length).keys()]);
-  render();
+function switchTab(key) {
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  document.getElementById(`tab-${key}`).classList.add('active');
+  document.querySelectorAll('.q-card').forEach(card => {
+    const sec = card.dataset.section;
+    card.classList.toggle('hidden', key !== 'all' && sec !== key);
+  });
+  applyFilter();
 }
 
-function getFiltered() {
-  let idx = [...Array(UNIQUE_MCQ.length).keys()];
-  if (filter !== 'All') idx = idx.filter(i => UNIQUE_MCQ[i].diff === filter);
-  if (srcFilter !== 'All') idx = idx.filter(i => UNIQUE_MCQ[i].src === srcFilter);
-  return mcqOrder.filter(i => idx.includes(i));
+function applyFilter() {
+  const f = document.getElementById('filter-sel').value;
+  const activeTab = document.querySelector('.tab.active').id.replace('tab-','');
+  document.querySelectorAll('.q-card').forEach(card => {
+    const sec = card.dataset.section;
+    const id = card.dataset.qid;
+    const sectionMatch = activeTab === 'all' || sec === activeTab;
+    let filterMatch = true;
+    if (f === 'unanswered') filterMatch = !(id in state.answers);
+    if (f === 'wrong') filterMatch = state.correct[id] === false;
+    card.classList.toggle('hidden', !(sectionMatch && filterMatch));
+  });
 }
 
-function renderMCQ() {
-  const filtered = getFiltered();
-  if (filtered.length === 0) return `<div class="q-card"><p style="color:var(--text-secondary);font-size:14px">No questions for this filter.</p><button class="btn" onclick="mode='menu';render()">Back</button></div>`;
-  const actualIdx = qIdx % filtered.length;
-  const q = UNIQUE_MCQ[filtered[actualIdx]];
-  const total = filtered.length;
-  const pct = Math.round((answered / total) * 100);
-  return `
-  <div class="header">
-    <div class="title">MCQ Practice</div>
-    <div class="stats">
-      <div class="stat">Q <span>${actualIdx+1} / ${total}</span></div>
-      <div class="stat">Score <span id="live-score">${score} / ${answered}</span></div>
-    </div>
-  </div>
-  <div class="filter-bar">
-    ${['All','Easy','Medium','Hard'].map(f=>`<button class="filter-btn${filter===f?' active':''}" onclick="setFilter('${f}','${srcFilter}')">${f}</button>`).join('')}
-    <div style="width:1px;background:var(--border);margin:0 4px"></div>
-    ${['All','Exam','Bank'].map(s=>`<button class="filter-btn${srcFilter===s?' active':''}" onclick="setFilter('${filter}','${s}')">${s==='All'?'All Sources':s==='Exam'?'📝 Past Exam':'📖 Bank'}</button>`).join('')}
-  </div>
-  <div class="progress-bar"><div class="progress-fill" style="width:${pct}%"></div></div>
-  <div class="q-card">
+// ── RENDER ──────────────────────────────────────────────────────────────────
+function renderAll() {
+  const c = document.getElementById('questions-container');
+  c.innerHTML = '';
+
+  // MCQ sections first
+  let globalQ = 0;
+  MCQ_SECTIONS.forEach(sec => {
+    const div = document.createElement('div');
+    div.innerHTML = `<div class="section-divider"><div class="section-label">Multiple Choice</div><h2>${sec.label}</h2></div>`;
+    c.appendChild(div);
+    sec.questions.forEach((q, i) => {
+      globalQ++;
+      c.appendChild(buildMCQCard(sec.key, q, i, globalQ));
+    });
+  });
+
+  // Match section after
+  const matchDiv = document.createElement('div');
+  matchDiv.innerHTML = `<div class="section-divider"><div class="section-label">Matching</div><h2>Question 1 — Match</h2><p>For each term, select the correct description from the options below.</p></div>`;
+  c.appendChild(matchDiv);
+  MATCH_ITEMS.forEach((item, i) => c.appendChild(buildMatchCard(i, item)));
+}
+
+function buildMCQCard(secKey, q, idx, globalNum) {
+  const id = `${secKey}_${idx}`;
+  const card = document.createElement('div');
+  card.className = 'q-card'; card.dataset.section = secKey; card.dataset.qid = id;
+  card.innerHTML = `
     <div class="q-meta">
-      <span class="badge badge-num">Q${actualIdx+1}</span>
-      <span class="badge badge-type">MCQ</span>
-      <span class="badge badge-mode">${q.diff}</span>
-      <span class="source-tag">${q.src==='Exam'?'📝 Past Exam':'📖 Bank'}</span>
+      <span class="q-num">Q${globalNum}</span>
+      <span class="q-type">Multiple Choice</span>
     </div>
     <div class="q-text">${q.q}</div>
-    <div class="options">
-      ${q.opts.map((o,i)=>`<button class="opt" id="opt${i}" onclick="answerMCQ(${i},${q.ans},${filtered[actualIdx]})">${String.fromCharCode(65+i)}) ${o}</button>`).join('')}
+    <div class="options" id="opts-${id}">
+      ${q.opts.map((opt,oi)=>`
+        <button class="option" id="opt-${id}-${oi}" onclick="selectMCQ('${id}',${oi},${q.ans})">
+          <span class="opt-letter">${String.fromCharCode(65+oi)}</span>
+          <span>${opt}</span>
+        </button>`).join('')}
     </div>
-    <div class="feedback" id="fb"></div>
-  </div>
-  <div class="nav">
-    <button class="btn" onclick="mode='menu';render()">← Menu</button>
-    <div class="nav-btns">
-      <button class="btn" id="next-btn" style="display:none" onclick="nextMCQ(${filtered.length})">Next →</button>
-    </div>
-  </div>`;
+    <div class="feedback" id="fb-${id}"></div>`;
+  return card;
 }
 
-function setFilter(f, s) {
-  filter=f; srcFilter=s; qIdx=0; answered=0; score=0; render();
-}
+function buildMatchCard(idx, item) {
+  const id = `match_${idx}`;
+  // Pick 3 random distractors from pool (excluding self)
+  const distractors = ALL_DESCS.filter(d => d !== item.correct).sort(()=>Math.random()-0.5).slice(0,3);
+  const allOpts = [item.correct, ...distractors].sort(()=>Math.random()-0.5);
+  const correctIdx = allOpts.indexOf(item.correct);
 
-function answerMCQ(chosen, correct, origIdx) {
-  document.querySelectorAll('.opt').forEach(b => b.disabled=true);
-  const opts = document.querySelectorAll('.opt');
-  const fb = document.getElementById('fb');
-  answered++;
-  if (chosen===correct) {
-    score++;
-    opts[chosen].classList.add('correct');
-    fb.textContent = '✓ Correct!';
-    fb.className = 'feedback correct show';
-  } else {
-    opts[chosen].classList.add('wrong');
-    opts[correct].classList.add('reveal-correct');
-    fb.textContent = `✗ Incorrect. Correct answer: ${String.fromCharCode(65+correct)}) ${UNIQUE_MCQ[origIdx].opts[correct]}`;
-    fb.className = 'feedback wrong show';
-  }
-  document.getElementById('live-score').textContent = `${score} / ${answered}`;
-  document.getElementById('next-btn').style.display = 'inline-block';
-}
-
-function nextMCQ(total) {
-  qIdx++;
-  const filtered = getFiltered();
-  if (qIdx >= filtered.length) { mode='results'; render(); return; }
-  render();
-}
-
-function renderMatch() {
-  const idx = matchOrder[matchIdx];
-  const set = MATCH[idx];
-  const total = MATCH.length;
-  const answers = set.items.map(i => i[1]);
-  const shuffledAnswers = shuffle(answers);
-  const pct = Math.round((matchIdx / total) * 100);
-  const rows = set.items.map((item, i) => {
-    const sel = matchAnswers[i] !== undefined ? matchAnswers[i] : '';
-    let cls = '';
-    if (matchChecked) cls = sel===item[1] ? 'correct' : 'wrong';
-    return `<div class="match-row">
-      <div class="match-label">${i+1}. ${item[0]}</div>
-      <select class="match-sel ${cls}" id="ms${i}" ${matchChecked?'disabled':''} onchange="matchAnswers[${i}]=this.value">
-        <option value="">— select answer —</option>
-        ${shuffledAnswers.map(a=>`<option value="${a}"${sel===a?' selected':''}>${a}</option>`).join('')}
-      </select>
-    </div>`;
-  });
-  let correctCount = 0;
-  if (matchChecked) set.items.forEach((item,i) => { if (matchAnswers[i]===item[1]) correctCount++; });
-  const isLast = matchIdx === MATCH.length-1;
-  return `
-  <div class="header">
-    <div class="title">Matching Practice</div>
-    <div class="stats">
-      <div class="stat">Set <span>${matchIdx+1} / ${total}</span></div>
-    </div>
-  </div>
-  <div class="progress-bar"><div class="progress-fill" style="width:${pct}%"></div></div>
-  <div class="q-card">
+  const card = document.createElement('div');
+  card.className = 'q-card'; card.dataset.section = 'match'; card.dataset.qid = id;
+  card.innerHTML = `
     <div class="q-meta">
-      <span class="badge badge-num">Set ${matchIdx+1}</span>
-      <span class="badge badge-type">Matching</span>
-      <span class="source-tag">${set.src==='Exam'?'📝 Past Exam':'📖 Bank'}</span>
+      <span class="q-num">Match ${idx+1}</span>
+      <span class="q-type">Matching</span>
     </div>
-    <div class="q-text" style="margin-bottom:6px">Match each term with its correct description:</div>
-    <div style="font-weight:500;font-size:14px;color:var(--text-secondary);margin-bottom:12px">${set.title}</div>
-    <div class="match-grid">${rows.join('')}</div>
-    ${matchChecked?`<div class="feedback ${correctCount===set.items.length?'correct':'wrong'} show" style="margin-top:12px">${correctCount===set.items.length?'✓ All correct!':'Score: '+correctCount+'/'+set.items.length+' correct'}</div>`:''}
-  </div>
-  <div class="nav">
-    <button class="btn" onclick="mode='menu';render()">← Menu</button>
-    <div class="nav-btns">
-      ${!matchChecked?`<button class="btn btn-primary" onclick="checkMatch()">Check Answers</button>`:''}
-      ${matchChecked&&!isLast?`<button class="btn btn-primary" onclick="matchIdx++;matchAnswers={};matchChecked=false;render()">Next Set →</button>`:''}
-      ${matchChecked&&isLast?`<button class="btn btn-primary" onclick="mode='menu';render()">Finish ✓</button>`:''}
+    <div class="match-pair">
+      <div>
+        <div class="match-side-title">Term</div>
+        <div class="match-term-box">${item.term}</div>
+      </div>
+      <div>
+        <div class="match-side-title">Select the correct description</div>
+        <div class="match-options" id="mopts-${id}">
+          ${allOpts.map((opt,oi)=>`
+            <button class="match-opt" id="mopt-${id}-${oi}" onclick="selectMatch('${id}',${oi},${correctIdx})">
+              <span class="match-opt-key">${String.fromCharCode(65+oi)}</span>
+              <span>${opt}</span>
+            </button>`).join('')}
+        </div>
+      </div>
     </div>
-  </div>`;
+    <div class="feedback" id="fb-${id}"></div>`;
+  return card;
 }
 
-function checkMatch() { matchChecked=true; render(); }
-
-function renderResults() {
-  const pct = answered>0 ? Math.round((score/answered)*100) : 0;
-  const grade = pct>=90?'🏆 Excellent!':pct>=75?'👍 Good job!':pct>=60?'📖 Keep practicing!':'💪 Needs more review';
-  return `
-  <div class="results">
-    <div class="score-big">${pct}%</div>
-    <div class="score-label">${grade}</div>
-    <div class="breakdown">
-      <div class="breakdown-card"><div class="breakdown-num" style="color:var(--green-text)">${score}</div><div class="breakdown-lbl">Correct</div></div>
-      <div class="breakdown-card"><div class="breakdown-num" style="color:var(--red-text)">${answered-score}</div><div class="breakdown-lbl">Wrong</div></div>
-      <div class="breakdown-card"><div class="breakdown-num">${answered}</div><div class="breakdown-lbl">Answered</div></div>
-    </div>
-    <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap">
-      <button class="btn btn-primary" onclick="startMode('mcq')">Retry MCQ</button>
-      <button class="btn" onclick="startMode('match')">Try Matching</button>
-      <button class="btn" onclick="mode='menu';render()">Main Menu</button>
-    </div>
-  </div>`;
+// ── INTERACTIONS ─────────────────────────────────────────────────────────────
+function selectMCQ(id, chosen, correct) {
+  if (id in state.answers) return;
+  state.answers[id] = chosen;
+  state.correct[id] = (chosen === correct);
+  document.querySelectorAll(`#opts-${id} .option`).forEach((opt,i) => {
+    opt.classList.add('disabled');
+    if (i === correct) opt.classList.add(chosen === correct ? 'correct' : 'reveal');
+    if (i === chosen && chosen !== correct) opt.classList.add('wrong');
+  });
+  const fb = document.getElementById(`fb-${id}`);
+  fb.classList.add('show');
+  if (chosen === correct) {
+    fb.classList.add('correct'); fb.textContent = '✓ Correct!';
+  } else {
+    fb.classList.add('wrong'); fb.textContent = `✗ Incorrect. Correct answer: ${String.fromCharCode(65+correct)}.`;
+  }
+  updateStats();
 }
 
-render();
+function selectMatch(id, chosen, correct) {
+  if (id in state.answers) return;
+  state.answers[id] = chosen;
+  state.correct[id] = (chosen === correct);
+  document.querySelectorAll(`#mopts-${id} .match-opt`).forEach((opt,i) => {
+    opt.classList.add('disabled');
+    if (i === correct) opt.classList.add(chosen === correct ? 'correct' : 'reveal');
+    if (i === chosen && chosen !== correct) opt.classList.add('wrong');
+  });
+  const fb = document.getElementById(`fb-${id}`);
+  fb.classList.add('show');
+  if (chosen === correct) {
+    fb.classList.add('correct'); fb.textContent = '✓ Correct!';
+  } else {
+    fb.classList.add('wrong'); fb.textContent = `✗ Incorrect. Correct answer: ${String.fromCharCode(65+correct)}.`;
+  }
+  updateStats();
+}
+
+// ── STATS ────────────────────────────────────────────────────────────────────
+function totalQs() {
+  return MCQ_SECTIONS.reduce((a,s)=>a+s.questions.length,0) + MATCH_ITEMS.length;
+}
+
+function updateStats() {
+  const total = totalQs();
+  const answered = Object.keys(state.answers).length;
+  const correctCount = Object.values(state.correct).filter(Boolean).length;
+  const wrongCount = Object.values(state.correct).filter(v=>v===false).length;
+  const pct = total ? Math.round((answered/total)*100) : 0;
+  const score = total ? Math.round((correctCount/total)*100) : 0;
+  document.getElementById('live-score').textContent = score+'%';
+  document.getElementById('live-correct').textContent = correctCount;
+  document.getElementById('live-wrong').textContent = wrongCount;
+  document.getElementById('live-remaining').textContent = total - answered;
+  document.getElementById('prog-text').textContent = `${answered} / ${total} answered`;
+  document.getElementById('prog-pct').textContent = pct+'%';
+  document.getElementById('prog-fill').style.width = pct+'%';
+}
+
+function showResults() {
+  const total = totalQs();
+  const correctCount = Object.values(state.correct).filter(Boolean).length;
+  const wrongCount = Object.values(state.correct).filter(v=>v===false).length;
+  const skipped = total - Object.keys(state.answers).length;
+  const pct = total ? Math.round((correctCount/total)*100) : 0;
+  document.getElementById('res-pct').textContent = pct+'%';
+  document.getElementById('res-label').textContent = pct>=80?'🎉 Excellent work!':pct>=60?'Good effort — keep going!':'Keep practicing!';
+  document.getElementById('res-correct').textContent = correctCount;
+  document.getElementById('res-wrong').textContent = wrongCount;
+  document.getElementById('res-skip').textContent = skipped;
+  document.getElementById('res-total').textContent = total;
+  document.getElementById('quiz-screen').style.display = 'none';
+  document.getElementById('results-screen').style.display = 'block';
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+function restartQuiz() {
+  state = { answers:{}, correct:{} };
+  document.getElementById('quiz-screen').style.display = 'block';
+  document.getElementById('results-screen').style.display = 'none';
+  document.getElementById('filter-sel').value = 'all';
+  renderAll(); buildTabs(); updateStats();
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+function reviewWrong() {
+  document.getElementById('quiz-screen').style.display = 'block';
+  document.getElementById('results-screen').style.display = 'none';
+  document.getElementById('filter-sel').value = 'wrong';
+  switchTab('all');
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+init();
 </script>
 </body>
 </html>
